@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Pages 公開可否チェッカー</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ご指定の画像を背景に設定 (ぼかしと半透明のダークレイヤーを重ねてコンテンツの可読性を確保) */
+        body {
+            background-image: linear-gradient(rgba(15, 23, 42, 0.75), rgba(15, 23, 42, 0.85)), 
+                              url('https://github.com/n-ryum25152-hash/my-first-app/blob/main/497c319e-ad27-45ad-a49c-341d566a6f78.jpg?raw=true');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+        }
+        /* スクロールバーのカスタマイズ */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col justify-between">
+
+    <!-- ヘッダー -->
+    <header class="w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-indigo-500 to-purple-500 p-2 rounded-lg shadow-lg">
+                    <i class="fa-brands fa-github text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-200 via-purple-200 to-pink-200 bg-clip-text text-transparent">
+                        GitHub Pages 公開可否チェッカー
+                    </h1>
+                    <p class="text-xs text-slate-400">Security & Privacy Pre-flight Auditor</p>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-semibold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Safe to Use Off-line
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 md:py-12">
+        
+        <!-- 導入イントロ -->
+        <div class="bg-slate-900/60 backdrop-blur-md border border-slate-700/40 rounded-2xl p-6 md:p-8 mb-8 shadow-2xl">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4 text-white flex items-center gap-3">
+                <i class="fa-solid fa-shield-halved text-indigo-400"></i>
+                そのHTML、世界に公開して大丈夫？
+            </h2>
+            <p class="text-slate-300 leading-relaxed mb-4">
+                GitHub Pagesは静的サイトを無料で簡単に世界中へ公開できる非常に便利な機能です。
+                しかし、<strong>公開したリポジトリやファイルは全世界からアクセス可能</strong>になります。
+                個人情報や機密データが含まれたHTMLを誤って公開すると、取り返しのつかない漏洩に繋がる危険性があります。
+            </p>
+            <p class="text-slate-400 text-sm">
+                このツールを使って、公開しようとしているHTMLファイルに危険な要素が含まれていないか事前にチェックしましょう。
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- 左・中央カラム: チェックリスト＆セキュリティガイド -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- インタラクティブ・チェックリスト -->
+                <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/60 rounded-2xl p-6 shadow-xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-purple-400"></i>
+                            セルフ安全点検チェックリスト
+                        </h3>
+                        <button id="reset-btn" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
+                            <i class="fa-solid fa-rotate-right"></i> リセット
+                        </button>
+                    </div>
+
+                    <!-- 進捗バー -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-xs text-slate-400 mb-1">
+                            <span>点検進捗状況</span>
+                            <span id="progress-text" class="font-semibold text-indigo-400">0% (0 / 6)</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                            <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- チェック項目グループ -->
+                    <div class="space-y-4">
+                        <!-- 項目 1 -->
+                        <label class="flex items-start p-4 bg-slate-800/40 hover:bg-slate-800/80 border border-slate-700/30 rounded-xl cursor-pointer transition-all duration-200 group">
+                            <input type="checkbox" class="chk-item mt-1 mr-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-900 border-slate-700 w-5 h-5 transition">
+                            <div>
+                                <span class="font-semibold text-white block group-hover:text-indigo-300 transition-colors">APIキーやパスワードが直書きされていませんか？</span>
+                                <span class="text-xs text-slate-400 block mt-1">Firebaseのキー、Google Maps APIキー、その他の認証用トークンなどをHTMLやJavaScript内に直接書いて（ハードコード）いないか確認してください。</span>
+                            </div>
+                        </label>
+
+                        <!-- 項目 2 -->
+                        <label class="flex items-start p-4 bg-slate-800/40 hover:bg-slate-800/80 border border-slate-700/30 rounded-xl cursor-pointer transition-all duration-200 group">
+                            <input type="checkbox" class="chk-item mt-1 mr-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-900 border-slate-700 w-5 h-5 transition">
+                            <div>
+                                <span class="font-semibold text-white block group-hover:text-indigo-300 transition-colors">個人情報（メールアドレス、本名、住所、電話番号等）は含まれていませんか？</span>
+                                <span class="text-xs text-slate-400 block mt-1">コードコメント、フッター、自己紹介文などに、公開してはいけないプライベートな個人情報が残っていないか隅々までチェックしてください。</span>
+                            </div>
+                        </label>
+
+                        <!-- 項目 3 -->
+                        <label class="flex items-start p-4 bg-slate-800/40 hover:bg-slate-800/80 border border-slate-700/30 rounded-xl cursor-pointer transition-all duration-200 group">
+                            <input type="checkbox" class="chk-item mt-1 mr-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-900 border-slate-700 w-5 h-5 transition">
+                            <div>
+                                <span class="font-semibold text-white block group-hover:text-indigo-300 transition-colors">リポジトリの公開設定（Public / Private）を正しく理解していますか？</span>
+                                <span class="text-xs text-slate-400 block mt-1">GitHub Pagesを利用するには、無料アカウントの場合リポジトリを「Public（公開）」にする必要があります。Publicにするとコード全体が誰にでも見られる状態になります。</span>
+                            </div>
+                        </label>
+
+                        <!-- 項目 4 -->
+                        <label class="flex items-start p-4 bg-slate-800/40 hover:bg-slate-800/80 border border-slate-700/30 rounded-xl cursor-pointer transition-all duration-200 group">
+                            <input type="checkbox" class="chk-item mt-1 mr-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-900 border-slate-700 w-5 h-5 transition">
+                            <div>
+                                <span class="font-semibold text-white block group-hover:text-indigo-300 transition-colors">画像や外部アセットのリンクは正しいですか？</span>
+                                <span class="text-xs text-slate-400 block mt-1">ローカルパス（例: C:/Users/... や /images/photo.jpg）になっていると、公開時に表示されません。相対パスか、今回のように完全なURL（https://...）で指定されている必要があります。</span>
+                            </div>
+                        </label>
+
+                        <!-- 項目 5 -->
+                        <label class="flex items-start p-4 bg-slate-800/40 hover:bg-slate-800/80 border border-slate-700/30 rounded-xl cursor-pointer transition-all duration-200 group">
+                            <input type="checkbox" class="chk-item mt-1 mr-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-900 border-slate-700 w-5 h-5 transition">
+                            <div>
+                                <span class="font-semibold text-white block group-hover:text-indigo-300 transition-colors">著作権やライセンスを侵害する素材はありませんか？</span>
+                                <span class="text-xs text-slate-400 block mt-1">使用している背景画像、アイコン、ライブラリなどが、商用/個人利用のルールや再配布のルールを満たしているか確認してください。</span>
+                            </div>
+                        </label>
+
+                        <!-- 項目 6 -->
+                        <label class="flex items-start p-4 bg-slate-800/40 hover:bg-slate-800/80 border border-slate-700/30 rounded-xl cursor-pointer transition-all duration-200 group">
+                            <input type="checkbox" class="chk-item mt-1 mr-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-900 border-slate-700 w-5 h-5 transition">
+                            <div>
+                                <span class="font-semibold text-white block group-hover:text-indigo-300 transition-colors">不要なデバッグ用コード（console.log等）は残っていませんか？</span>
+                                <span class="text-xs text-slate-400 block mt-1">開発中の動作テスト用コンソール出力や、一時的なコメントアウトが本番用ページに残っていないか確認してください。</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 詳細解説セクション -->
+                <div class="bg-slate-900/80 backdrop-blur-md border border-slate-700/60 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap text-pink-400"></i>
+                        GitHub Pagesで安全に公開するためのノウハウ
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-800/30 border border-slate-700/40 p-4 rounded-xl">
+                            <span class="text-indigo-400 font-semibold text-sm block mb-2">💡 Gitの「履歴」に注意</span>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                最新バージョンのHTMLからパスワードを削除しても、以前のコミット（変更履歴）にパスワードが残っている場合、GitHub上から履歴を遡って閲覧されてしまいます。機密情報を一度でもコミットした場合は、履歴自体の削除が必要です。
+                            </p>
+                        </div>
+                        <div class="bg-slate-800/30 border border-slate-700/40 p-4 rounded-xl">
+                            <span class="text-purple-400 font-semibold text-sm block mb-2">🔒 APIキー等の安全な管理</span>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                GitHub Pagesなどの完全に公開された静的HTMLでは、サーバーサイド変数が使えません。キーをどうしても使う場合は、APIプロバイダ側で「特定のドメイン（自身のGitHub Pagesドメイン）からのみリクエストを許可する」制限を設定してください。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 右カラム: リアルタイム判定ステータス ＆ チェッカー -->
+            <div class="space-y-6">
+                
+                <!-- 診断ステータスカード -->
+                <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/60 rounded-2xl p-6 shadow-xl sticky top-24">
+                    <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-question text-amber-400"></i>
+                        リアルタイム公開判定
+                    </h3>
+
+                    <!-- ステータス表示領域 -->
+                    <div id="status-card" class="bg-rose-500/10 border border-rose-500/20 rounded-xl p-5 text-center transition-all duration-300 mb-6">
+                        <div id="status-icon" class="text-4xl text-rose-500 mb-3">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h4 id="status-title" class="text-lg font-bold text-white mb-2">点検が完了していません</h4>
+                        <p id="status-desc" class="text-xs text-slate-400 leading-relaxed">
+                            上のセルフチェック項目をすべて確認して、チェックを入れてください。
+                        </p>
+                    </div>
+
+                    <!-- 進捗アクションボタン -->
+                    <div class="space-y-3">
+                        <button id="check-code-btn" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold py-3 px-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            HTMLコードの自動チェック
+                        </button>
+                        <p class="text-[10px] text-center text-slate-500">※本ツール内での自動コードチェックはローカル実行されるため、サーバーにコードが送信されることはありません。安全です。</p>
+                    </div>
+
+                    <!-- カスタムHTML入力（簡易スキャン） -->
+                    <div id="scanner-area" class="mt-6 border-t border-slate-700/50 pt-6 hidden">
+                        <label class="block text-xs font-semibold text-slate-300 mb-2">簡易スキャン：HTMLコードを貼り付けてください</label>
+                        <textarea id="html-input" rows="4" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs font-mono text-indigo-300 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="<!DOCTYPE html>..."></textarea>
+                        <button id="scan-now-btn" class="w-full mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2 rounded-lg transition-colors">
+                            スキャンを実行
+                        </button>
+                        <!-- スキャン結果表示 -->
+                        <div id="scan-result" class="mt-3 text-xs p-3 rounded-lg hidden"></div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="w-full bg-slate-950/80 backdrop-blur-md border-t border-slate-800/80 py-6 px-6 text-center">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <p>© 2026 GitHub Pages Pre-flight Checker. All Rights Reserved.</p>
+            <div class="flex gap-4">
+                <a href="https://docs.github.com/ja/pages" target="_blank" rel="noopener noreferrer" class="hover:text-indigo-400 transition-colors">
+                    <i class="fa-solid fa-book"></i> GitHub Pages 公式ドキュメント
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- スクリプト制御 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.chk-item');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const statusCard = document.getElementById('status-card');
+            const statusIcon = document.getElementById('status-icon');
+            const statusTitle = document.getElementById('status-title');
+            const statusDesc = document.getElementById('status-desc');
+            const resetBtn = document.getElementById('reset-btn');
+            const checkCodeBtn = document.getElementById('check-code-btn');
+            const scannerArea = document.getElementById('scanner-area');
+            const scanNowBtn = document.getElementById('scan-now-btn');
+            const htmlInput = document.getElementById('html-input');
+            const scanResult = document.getElementById('scan-result');
+
+            // 進捗と公開可否判定の更新
+            function updateStatus() {
+                const total = checkboxes.length;
+                const checkedCount = Array.from(checkboxes).filter(chk => chk.checked).length;
+                const percent = Math.round((checkedCount / total) * 100);
+
+                // 進捗表示アップデート
+                progressBar.style.width = `${percent}%`;
+                progressText.textContent = `${percent}% (${checkedCount} / ${total})`;
+
+                // 判定ステータス変更
+                if (checkedCount === total) {
+                    statusCard.className = "bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-5 text-center transition-all duration-300 mb-6";
+                    statusIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                    statusIcon.className = "text-4xl text-emerald-400 mb-3";
+                    statusTitle.textContent = "公開可能と判断されます";
+                    statusTitle.className = "text-lg font-bold text-emerald-400 mb-2";
+                    statusDesc.textContent = "おめでとうございます！すべての自己チェック項目をクリアしました。安全にGitHub Pagesに公開して進めていきましょう。";
+                } else if (checkedCount > 0) {
+                    statusCard.className = "bg-amber-500/10 border border-amber-500/30 rounded-xl p-5 text-center transition-all duration-300 mb-6";
+                    statusIcon.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+                    statusIcon.className = "text-4xl text-amber-400 mb-3 animate-pulse";
+                    statusTitle.textContent = "チェック点検中...";
+                    statusTitle.className = "text-lg font-bold text-amber-300 mb-2";
+                    statusDesc.textContent = `残りの ${total - checkedCount} 項目も慎重に確認し、チェックを埋めて安全を確認してください。`;
+                } else {
+                    statusCard.className = "bg-rose-500/10 border border-rose-500/20 rounded-xl p-5 text-center transition-all duration-300 mb-6";
+                    statusIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                    statusIcon.className = "text-4xl text-rose-500 mb-3";
+                    statusTitle.textContent = "点検が完了していません";
+                    statusTitle.className = "text-lg font-bold text-white mb-2";
+                    statusDesc.textContent = "上のセルフチェック項目をすべて確認して、チェックを入れてください。";
+                }
+            }
+
+            // チェックボックス変更イベント
+            checkboxes.forEach(chk => {
+                chk.addEventListener('change', updateStatus);
+            });
+
+            // リセット
+            resetBtn.addEventListener('click', () => {
+                checkboxes.forEach(chk => chk.checked = false);
+                updateStatus();
+                scanResult.className = "mt-3 text-xs p-3 rounded-lg hidden";
+                htmlInput.value = "";
+                scannerArea.classList.add('hidden');
+            });
+
+            // コード自動チェックの展開
+            checkCodeBtn.addEventListener('click', () => {
+                scannerArea.classList.toggle('hidden');
+                if (!scannerArea.classList.contains('hidden')) {
+                    htmlInput.focus();
+                }
+            });
+
+            // 簡易静的解析スキャナー
+            scanNowBtn.addEventListener('click', () => {
+                const code = htmlInput.value.trim();
+                if (!code) {
+                    scanResult.className = "mt-3 text-xs p-3 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30";
+                    scanResult.textContent = "コードを入力してください。";
+                    scanResult.classList.remove('hidden');
+                    return;
+                }
+
+                // 簡易パターン検知
+                const leaks = [];
+                
+                // 1. APIキーらしき文字列パターン
+                if (/AIzaSy[A-Za-z0-9_-]{33}/.test(code) || /api[-_]?key/i.test(code) && /['"`][A-Za-z0-9]{20,}['"`]/.test(code)) {
+                    leaks.push("⚠️ Google/FirebaseのAPIキーのようなパターンの文字列が検出されました。");
+                }
+                // 2. ローカル絶対パス
+                if (/[A-Z]:\\/i.test(code) || /file:\/\/\//.test(code)) {
+                    leaks.push("⚠️ ローカルPC内の絶対パス（例: C:\\Users\\...）が検出されました。公開後は正しく読み込めなくなります。");
+                }
+                // 3. テスト用パスワード表記
+                if (/password\s*[:=]\s*['"`][^'"`]+['"`]/i.test(code) || /pass\s*[:=]\s*['"`][^'"`]+['"`]/i.test(code)) {
+                    leaks.push("⚠️ パスワードまたは認証用トークンらしき代入式が検出されました。");
+                }
+                // 4. IPアドレス / ローカルホスト
+                if (/localhost/i.test(code) || /127\.0\.0\.1/.test(code)) {
+                    leaks.push("ℹ️ localhost への参照が検出されました。本番公開の際は不要、もしくは外部APIサーバURLへの置き換えが必要な可能性があります。");
+                }
+
+                // 結果判定
+                scanResult.classList.remove('hidden');
+                if (leaks.length > 0) {
+                    scanResult.className = "mt-3 text-xs p-3 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 space-y-1";
+                    let resultHtml = '<strong class="block mb-1"><i class="fa-solid fa-bug"></i> 検出された懸念事項:</strong>';
+                    leaks.forEach(item => {
+                        resultHtml += `<div>${item}</div>`;
+                    });
+                    scanResult.innerHTML = resultHtml;
+                } else {
+                    scanResult.className = "mt-3 text-xs p-3 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                    scanResult.innerHTML = '<strong><i class="fa-solid fa-circle-check"></i> 安全性良好:</strong><br>一般的な漏洩パターン（APIキー、ローカルパス、テストパスワードなど）は検出されませんでした。';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
